@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="m-sidebar" th:fragment="chatlist(chats, activeTag)">
+    <div class="m-sidebar-head">
+        <h1 class="m-sidebar-title">Чаты</h1>
+        <div class="m-sidebar-actions">
+            <a class="m-icon-btn" th:href="@{/search}" title="Найти собеседника" aria-label="Найти собеседника">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            </a>
+            <a class="m-icon-btn" th:href="@{/groups/new}" title="Создать группу" aria-label="Создать группу">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-7-7h14"/></svg>
+            </a>
+        </div>
+    </div>
+    <div class="m-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="chat-filter" placeholder="Название чата или @тег" autocomplete="off">
+    </div>
+    <div class="m-chat-list" id="chat-list">
+        <a class="m-chat-row" th:each="chat : ${chats}"
+           th:classappend="${chat.tag == activeTag} ? 'is-active' : ''"
+           th:href="@{/chats/{tag}(tag=${chat.tag})}"
+           th:attr="data-tag=${chat.tag},data-title=${chat.title},data-counterpart-tag=${chat.counterpartTag},data-last-at=${chat.lastMessageAtIso},data-last-id=${chat.lastMessageId}">
+            <span class="m-avatar" th:classappend="${chat.group} ? 'm-avatar-group' : ''">
+                <img th:if="${chat.avatarUrl != null}" th:src="${chat.avatarUrl}" alt="">
+                <span th:unless="${chat.avatarUrl != null}" class="m-avatar-initial"
+                      th:text="${#strings.toUpperCase(#strings.substring(chat.title, 0, 1))}">Ч</span>
+                <span th:if="${!chat.group}" class="m-online" th:classappend="${chat.online} ? 'is-online' : ''"></span>
+            </span>
+            <span class="m-chat-main">
+                <span class="m-chat-top">
+                    <span class="m-chat-name" th:text="${chat.title}">Название</span>
+                    <span class="m-chat-time" th:text="${chat.lastMessageTime}">00:00</span>
+                </span>
+                <span class="m-chat-bottom">
+                    <span class="m-chat-preview">
+                        <span class="m-chat-prefix" th:if="${chat.lastMessageOwn}">Вы: </span>
+                        <span class="m-chat-preview-text" th:classappend="${chat.lastMessagePreview == null} ? 'is-muted' : ''"
+                              th:text="${chat.lastMessagePreview != null} ? ${chat.lastMessagePreview} : 'Нет сообщений'">Нет сообщений</span>
+                    </span>
+                    <span class="m-unread" th:classappend="${chat.unreadCount > 0} ? '' : 'is-hidden'"
+                          th:text="${chat.unreadCount}">0</span>
+                </span>
+            </span>
+        </a>
+    </div>
+    <div class="m-empty" th:if="${#lists.isEmpty(chats)}">
+        <svg viewBox="0 0 200 140" fill="none" aria-hidden="true">
+            <circle class="pulse-ring" cx="100" cy="70" r="34" stroke="#22d3ee" stroke-width="1.5"/>
+            <circle cx="100" cy="70" r="7" fill="#22d3ee"/>
+            <circle cx="45" cy="35" r="4" fill="#4f7cff"/>
+            <circle cx="160" cy="30" r="4" fill="#f43f8e"/>
+            <circle cx="155" cy="110" r="4" fill="#ffb020"/>
+            <path d="M100 70 45 35M100 70l60-40M100 70l55 40" stroke="#4f7cff" stroke-width="1" opacity="0.4"/>
+        </svg>
+        <h3>Пока нет чатов</h3>
+        <p>Найдите собеседника по тегу или создайте группу.</p>
+        <a class="btn-write" th:href="@{/search}">Найти собеседника</a>
+        <a class="btn-write btn-write-ghost" th:href="@{/groups/new}">Создать группу</a>
+    </div>
+    <div class="m-no-results" id="chat-no-results" hidden>
+        <p>Ничего не нашлось по этому запросу</p>
+    </div>
+</aside>
+</body>
+</html>

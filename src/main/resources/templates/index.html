@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чаты — LocalWave</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/features.css}">
+    <link rel="stylesheet" th:href="@{/css/messenger.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1230'/%3E%3Cpath d='M6 18c3-6 6-6 9 0s6 6 9 0' stroke='%2322d3ee' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="m-body">
+<div class="aurora aurora-one" aria-hidden="true"></div>
+<div class="aurora aurora-two" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header th:replace="~{fragments/topbar :: topbar('home', ${currentUserName}, ${currentUserTag}, ${isAdmin})}"></header>
+
+<main class="m-shell" id="messenger-app" th:attr="data-current-tag=${currentUserTag}">
+    <aside th:replace="~{fragments/chatlist :: chatlist(${chats}, null)}"></aside>
+
+    <section class="m-stage">
+        <div class="m-stage-empty">
+            <svg class="m-stage-art" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+                <circle class="pulse-ring" cx="120" cy="80" r="42" stroke="#22d3ee" stroke-width="1.5"/>
+                <circle class="pulse-ring pulse-ring-delayed" cx="120" cy="80" r="42" stroke="#f43f8e" stroke-width="1.5"/>
+                <circle cx="120" cy="80" r="9" fill="#22d3ee"/>
+                <circle cx="52" cy="38" r="5" fill="#4f7cff"/>
+                <circle cx="192" cy="32" r="5" fill="#f43f8e"/>
+                <circle cx="186" cy="126" r="5" fill="#ffb020"/>
+                <circle cx="46" cy="122" r="5" fill="#3ddc84"/>
+                <path d="M120 80 52 38M120 80l72-48M120 80l66 46M120 80l-74 42" stroke="#4f7cff" stroke-width="1.2" opacity="0.4"/>
+            </svg>
+            <span class="m-stage-pill">Выберите чат</span>
+            <p class="m-stage-text">Найдите собеседника или создайте группу — и начните общение в вашей локальной сети.</p>
+            <div class="m-stage-actions">
+                <a class="btn-primary btn-compact" th:href="@{/search}">
+                    <span class="btn-label">Найти собеседника</span>
+                    <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+                <a class="btn-write btn-write-ghost" th:href="@{/groups/new}">Создать группу</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/chat-list.js}"></script>
+</body>
+</html>

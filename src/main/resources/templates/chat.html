@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${chatTitle} + ' — LocalWave'">Чат — LocalWave</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/features.css}">
+    <link rel="stylesheet" th:href="@{/css/messages.css}">
+    <link rel="stylesheet" th:if="${isGroup}" th:href="@{/css/groups.css}">
+    <link rel="stylesheet" th:href="@{/css/messenger.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1230'/%3E%3Cpath d='M6 18c3-6 6-6 9 0s6 6 9 0' stroke='%2322d3ee' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="m-body">
+<div class="aurora aurora-one" aria-hidden="true"></div>
+<div class="aurora aurora-two" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header th:replace="~{fragments/topbar :: topbar('home', ${currentUserName}, ${currentUserTag}, ${isAdmin})}"></header>
+
+<main class="m-shell m-shell-chat" id="chat-app"
+      th:attr="data-chat-tag=${chatTag},data-current-tag=${currentUserTag},data-my-role=${myRole},data-is-group=${isGroup},
+               data-counterpart-tag=${counterpartTag},data-counterpart-last-read=${counterpartLastReadAt},
+               data-counterpart-online=${counterpartOnline},data-can-delete-any=${canDeleteAnyMessage},
+               data-blocked-by-me=${blockedByMe},data-blocked-me=${blockedMe},
+               data-muted=${muted},data-mute-permanent=${mutePermanent},data-muted-until-label=${mutedUntilLabel}">
+    <aside th:replace="~{fragments/chatlist :: chatlist(${chats}, ${chatTag})}"></aside>
+
+    <section class="m-stage m-stage-chat">
+        <div class="chat-panel" id="chat-panel">
+            <header class="chat-header">
+                <a class="m-back" th:href="@{/}" aria-label="К списку чатов">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </a>
+                <img th:if="${chatAvatarUrl != null}" class="chat-header-avatar" th:src="${chatAvatarUrl}" alt="">
+                <div th:unless="${chatAvatarUrl != null}" class="avatar avatar-sm"
+                     th:classappend="${isGroup} ? 'avatar-group' : ''"
+                     th:text="${#strings.toUpperCase(#strings.substring(chatTitle, 0, 1))}">Ч</div>
+                <div class="chat-header-info">
+                    <span class="chat-header-title" th:text="${chatTitle}">Название</span>
+                    <span class="chat-header-sub">
+                        <span th:text="${chatSubtitle}">@tag</span> · <span th:text="${chatType}">Тип</span>
+                        <span th:if="${!isGroup}" class="presence" id="presence" th:attr="data-online=${counterpartOnline}">
+                            <span class="presence-dot"></span>
+                            <span class="presence-label" th:text="${counterpartOnline} ? 'в сети' : 'не в сети'">не в сети</span>
+                        </span>
+                    </span>
+                </div>
+                <button th:if="${isGroup}" class="chat-header-btn" id="members-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span id="members-count" th:text="${membersCount}">0</span>
+                </button>
+                <button th:if="${isGroup}" class="chat-header-btn" id="settings-btn" type="button" title="Инфо и настройки">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <button th:if="${!isGroup}" class="chat-header-btn" id="block-btn" type="button"
+                        th:title="${blockedByMe} ? 'Разблокировать пользователя' : 'Заблокировать пользователя'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                    <span id="block-label" th:text="${blockedByMe} ? 'Разблокировать' : 'Заблокировать'">Заблокировать</span>
+                </button>
+                <button th:if="${!isGroup}" class="chat-header-btn chat-header-btn-danger" id="delete-chat" type="button" title="Удалить чат у обоих">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6m4-6v6"/></svg>
+                </button>
+                <span class="ws-status" id="ws-status" data-state="connecting">
+                    <span class="ws-dot"></span>
+                    <span class="ws-label">подключение…</span>
+                </span>
+            </header>
+
+            <div class="welcome-banner" id="welcome-banner" th:if="${isGroup and welcomeMessage != null}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <p th:text="${welcomeMessage}">Приветствие</p>
+                <button class="welcome-close" id="welcome-close" type="button" aria-label="Скрыть приветствие">×</button>
+            </div>
+
+            <div class="messages-viewport" id="messages-viewport">
+                <button class="load-more" id="load-more" type="button"
+                        th:if="${#lists.size(messages) >= 50}">Загрузить более ранние</button>
+                <div class="messages-list" id="messages-list">
+                    <div class="msg" th:each="message : ${messages}"
+                         th:classappend="${message.system} ? 'msg-system' : (${message.senderTag == currentUserTag} ? 'msg-own' : '')"
+                         th:attr="data-id=${message.id},data-sent-at=${message.sentAtIso},data-sender-tag=${message.senderTag}">
+                        <span th:if="${message.system}" class="msg-system-pill" th:text="${message.content}">системное сообщение</span>
+                        <th:block th:unless="${message.system}">
+                            <div class="msg-avatar">
+                                <img th:if="${message.senderAvatarUrl != null}" th:src="${message.senderAvatarUrl}" alt="">
+                                <span th:unless="${message.senderAvatarUrl != null}"
+                                      th:text="${#strings.toUpperCase(#strings.substring(message.senderName, 0, 1))}">И</span>
+                            </div>
+                            <div class="msg-body">
+                                <div class="msg-meta">
+                                    <span class="msg-author" th:text="${message.senderName}">Имя</span>
+                                    <span class="msg-time" th:text="${message.sentAt}">время</span>
+                                    <span class="msg-edited" th:if="${message.editedAt != null}">изменено</span>
+                                    <span class="msg-check" th:if="${message.senderTag == currentUserTag and !isGroup}"
+                                          th:classappend="${counterpartLastReadAt != null and message.sentAtIso <= counterpartLastReadAt} ? 'read' : ''">
+                                        <svg class="check-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+                                        <svg class="check-two" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12 5 5L17 7"/><path d="m12 14 2 3L24 7"/></svg>
+                                    </span>
+                                </div>
+                                <div class="msg-toolbar">
+                                    <button class="msg-action" data-action="reply" type="button" title="Ответить">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                                    </button>
+                                    <button class="msg-action" data-action="edit" type="button" title="Изменить"
+                                            th:if="${message.senderTag == currentUserTag}">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                                    </button>
+                                    <button class="msg-action" data-action="delete-me" type="button" title="Удалить у меня">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6m4-6v6"/></svg>
+                                    </button>
+                                    <button class="msg-action msg-action-danger" data-action="delete-all" type="button" title="Удалить у всех"
+                                            th:if="${message.senderTag == currentUserTag or canDeleteAnyMessage}">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="m10 11 4 6m0-6-4 6"/></svg>
+                                    </button>
+                                </div>
+                                <div class="msg-bubble">
+                                    <button th:if="${message.replyTo != null}" class="msg-reply-quote" type="button"
+                                            th:classappend="${message.replyTo.deleted} ? 'is-deleted' : ''"
+                                            th:attr="data-reply-id=${message.replyTo.id}">
+                                        <span class="msg-reply-author" th:text="${message.replyTo.senderName}">Имя</span>
+                                        <span class="msg-reply-preview" th:text="${message.replyTo.preview}">цитата</span>
+                                    </button>
+                                    <p class="msg-text" th:if="${!#strings.isEmpty(message.content)}" th:text="${message.content}">текст</p>
+                                    <div class="msg-attachments" th:if="${!#lists.isEmpty(message.attachments)}">
+                                        <th:block th:each="att : ${message.attachments}">
+                                            <a th:if="${att.type == 'PHOTO'}" class="att-photo" th:href="${att.url}" target="_blank" rel="noopener">
+                                                <img th:src="${att.thumbnailUrl != null ? att.thumbnailUrl : att.url}" th:alt="${att.name}" loading="lazy">
+                                            </a>
+                                            <video th:if="${att.type == 'VIDEO'}" class="att-video" controls preload="metadata" th:src="${att.url}"></video>
+                                            <audio th:if="${att.type == 'AUDIO'}" class="att-audio" controls preload="metadata" th:src="${att.url}"></audio>
+                                            <a th:if="${att.type == 'FILE'}" class="att-file" th:href="${att.url}">
+                                                <span class="att-file-icon">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                                                </span>
+                                                <span class="att-file-meta">
+                                                    <span class="att-file-name" th:text="${att.name}">файл</span>
+                                                    <span class="att-file-size" th:text="${att.sizeLabel}">0 Б</span>
+                                                </span>
+                                            </a>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div class="drop-overlay" id="drop-overlay" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                Отпустите файлы, чтобы прикрепить
+            </div>
+
+            <div th:if="${!isGroup}" class="composer-blocked" id="composer-blocked"
+                 th:attr="hidden=${(blockedByMe or blockedMe) ? null : 'hidden'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                <p id="composer-blocked-text"
+                   th:text="${blockedByMe} ? 'Вы заблокировали этого пользователя.' : 'Этот пользователь вас заблокировал.'">Блокировка</p>
+                <button class="btn-write" id="unblock-btn" type="button"
+                        th:attr="hidden=${blockedByMe ? null : 'hidden'}">Разблокировать</button>
+            </div>
+
+            <div th:if="${isGroup}" class="composer-blocked composer-muted" id="composer-muted"
+                 th:attr="hidden=${muted ? null : 'hidden'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/><path d="m4 4 16 16"/></svg>
+                <p id="composer-muted-text"
+                   th:text="${mutePermanent} ? 'Вы замучены навсегда.' : (${mutedUntilLabel != null} ? 'Вы замучены до ' + ${mutedUntilLabel} + '.' : 'Вы замучены.')">Мут</p>
+            </div>
+
+            <footer class="composer" id="composer"
+                    th:attr="hidden=${(blockedByMe or blockedMe or muted) ? 'hidden' : null}">
+                <div class="typing-indicator" id="typing-indicator" hidden>
+                    <span class="typing-dots"><span></span><span></span><span></span></span>
+                    <span id="typing-text"></span>
+                </div>
+                <div class="composer-state" id="composer-state" hidden>
+                    <svg class="composer-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                    <div class="composer-state-text">
+                        <span class="composer-state-label" id="composer-state-label"></span>
+                        <span class="composer-state-preview" id="composer-state-preview"></span>
+                    </div>
+                    <button class="composer-state-cancel" id="composer-state-cancel" type="button" aria-label="Отменить">×</button>
+                </div>
+                <div class="file-chips" id="file-chips"></div>
+                <div class="composer-row">
+                    <button class="attach-btn" id="attach-btn" type="button" title="Прикрепить файлы" aria-label="Прикрепить файлы">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    </button>
+                    <input type="file" id="file-input" multiple hidden>
+                    <textarea id="message-input" rows="1" maxlength="4096" placeholder="Сообщение… (Enter — отправить, Shift+Enter — новая строка, ↑ — изменить последнее)"></textarea>
+                    <button class="send-btn" id="send-btn" type="button" title="Отправить" aria-label="Отправить">
+                        <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+                        <svg class="save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+                    </button>
+                </div>
+                <p class="composer-hint">До 10 файлов · каждый ≤ 10 МБ · картинки показываются прямо в чате</p>
+            </footer>
+        </div>
+    </section>
+</main>
+
+<th:block th:if="${isGroup}">
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <aside class="drawer" id="members-drawer" aria-label="Участники">
+        <div class="drawer-head">
+            <h2 class="drawer-title">Участники</h2>
+            <button class="drawer-close" data-close-drawer type="button" aria-label="Закрыть">×</button>
+        </div>
+        <div class="drawer-body">
+            <p class="drawer-description" th:if="${description != null}" th:text="${description}">Описание</p>
+            <div id="members-list" class="members-list"></div>
+            <div id="banned-section" hidden>
+                <h3 class="drawer-section-title">Исключённые</h3>
+                <div id="banned-list" class="members-list"></div>
+            </div>
+        </div>
+    </aside>
+
+    <aside class="drawer" id="settings-drawer" aria-label="Настройки">
+        <div class="drawer-head">
+            <h2 class="drawer-title">Инфо и настройки</h2>
+            <button class="drawer-close" data-close-drawer type="button" aria-label="Закрыть">×</button>
+        </div>
+        <div class="drawer-body">
+            <section class="drawer-section">
+                <h3 class="drawer-section-title">Пригласительная ссылка</h3>
+                <div class="invite-row">
+                    <input type="text" id="invite-url" class="group-input" readonly th:value="${inviteUrl}">
+                    <button class="btn-write" id="copy-invite" type="button">Копировать</button>
+                </div>
+                <p class="field-hint">Ссылка одна на чат и не перевыпускается</p>
+            </section>
+
+            <section class="drawer-section" th:if="${canManage}">
+                <h3 class="drawer-section-title">Название</h3>
+                <form id="title-form" class="drawer-form">
+                    <input type="text" id="title-input" class="group-input" maxlength="120" th:value="${chatTitle}">
+                    <button class="btn-write" type="submit">Сохранить</button>
+                </form>
+            </section>
+
+            <section class="drawer-section" th:if="${canManage}">
+                <h3 class="drawer-section-title">Аватарка</h3>
+                <form id="avatar-form" class="drawer-form">
+                    <input type="file" id="avatar-input" accept="image/*" class="group-file">
+                    <button class="btn-write" type="submit">Загрузить</button>
+                </form>
+                <p class="field-hint">Картинка до 5 МБ</p>
+            </section>
+
+            <section class="drawer-section" th:if="${isCreator}">
+                <h3 class="drawer-section-title">Приветственное сообщение</h3>
+                <form id="welcome-form" class="drawer-form">
+                    <textarea id="welcome-input" rows="3" maxlength="2000" class="group-textarea" th:text="${welcomeMessage}"></textarea>
+                    <button class="btn-write" type="submit">Сохранить</button>
+                </form>
+            </section>
+
+            <section class="drawer-section" th:if="${isCreator}">
+                <h3 class="drawer-section-title">Тип чата</h3>
+                <form id="visibility-form" class="drawer-form">
+                    <select id="visibility-select" class="group-select">
+                        <option value="OPEN" th:selected="${visibility == 'OPEN'}">Открытый</option>
+                        <option value="INVITE_ONLY" th:selected="${visibility == 'INVITE_ONLY'}">По пригласительной ссылке</option>
+                    </select>
+                    <button class="btn-write" type="submit">Сохранить</button>
+                </form>
+            </section>
+
+            <section class="drawer-section danger-zone" th:if="${isCreator}">
+                <h3 class="drawer-section-title">Опасная зона</h3>
+                <button class="btn-danger" id="delete-group" type="button">Удалить чат навсегда</button>
+            </section>
+
+            <section class="drawer-section" th:unless="${isCreator}">
+                <button class="btn-danger" id="leave-group" type="button">Покинуть группу</button>
+            </section>
+        </div>
+    </aside>
+</th:block>
+
+<div class="lightbox" id="lightbox" hidden>
+    <img id="lightbox-img" alt="">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">×</button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<div th:replace="~{fragments/confirm-modal :: confirmModal()}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/chat-list.js}"></script>
+<script th:src="@{/js/chat.js}"></script>
+<script th:if="${isGroup}" th:src="@{/js/group-chat.js}"></script>
+</body>
+</html>

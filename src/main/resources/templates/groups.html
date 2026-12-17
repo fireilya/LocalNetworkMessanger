@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Группы — LocalWave</title>
+  <link rel="stylesheet" th:href="@{/css/main.css}">
+  <link rel="stylesheet" th:href="@{/css/features.css}">
+  <link rel="stylesheet" th:href="@{/css/groups.css}">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1230'/%3E%3Cpath d='M6 18c3-6 6-6 9 0s6 6 9 0' stroke='%23f43f8e' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="home-body">
+<div class="aurora aurora-one" aria-hidden="true"></div>
+<div class="aurora aurora-two" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header th:replace="~{fragments/topbar :: topbar('groups', ${currentUserName}, ${currentUserTag}, ${isAdmin})}"></header>
+
+<main class="search-page">
+  <section class="search-hero reveal visible">
+    <div class="groups-hero-head">
+      <div>
+        <h1 class="search-title">Групповые <span class="gradient-text">чаты</span></h1>
+        <p class="search-sub">Обычный текст ищет по названию, запрос с «@» — по тегу группы.</p>
+      </div>
+      <a class="btn-primary btn-compact" th:href="@{/groups/new}">
+        <span class="btn-label">Создать группу</span>
+        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-7-7h14"/></svg>
+      </a>
+    </div>
+    <form class="search-form" id="groups-search-form" th:action="@{/groups}" method="get">
+      <div class="search-input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="groups-search-input" name="q" th:value="${query}" placeholder="Название группы или @тег" autocomplete="off" autofocus>
+        <button class="btn-primary btn-compact" type="submit"><span class="btn-label">Искать</span></button>
+      </div>
+    </form>
+    <div class="alert alert-danger search-alert" th:if="${error}">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+      <span th:text="${error}">Ошибка</span>
+    </div>
+  </section>
+
+  <section class="search-results-section">
+    <div class="panel-head">
+      <h2 class="panel-title">Результаты</h2>
+      <span class="count-pill" id="groups-results-count" th:text="${#lists.size(results)}">0</span>
+    </div>
+
+    <div class="results-grid" id="groups-results">
+      <article class="user-card group-card" th:each="result : ${results}">
+        <div class="avatar avatar-lg avatar-group" th:text="${#strings.toUpperCase(#strings.substring(result.title, 0, 1))}">Г</div>
+        <h3 class="user-card-name" th:text="${result.title}">Название</h3>
+        <span class="tag-chip" th:text="'@' + ${result.tag}">@tag</span>
+        <p class="group-card-description" th:if="${result.description != null}" th:text="${result.description}">Описание</p>
+        <div class="group-card-meta">
+          <span class="type-badge" th:text="${result.visibilityLabel}">Тип</span>
+          <span class="group-card-count">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        <span th:text="${result.membersCount}">0</span>
+                    </span>
+        </div>
+        <span class="role-badge role-user" th:if="${result.member}" th:text="'Вы: ' + ${result.myRole}">Роль</span>
+        <a th:if="${result.member}" class="btn-write" th:href="@{/chats/{tag}(tag=${result.tag})}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z"/></svg>
+          Открыть
+        </a>
+        <form th:unless="${result.member}" th:action="@{/groups/{tag}/join(tag=${result.tag})}" method="post">
+          <button class="btn-write" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg>
+            Вступить
+          </button>
+        </form>
+      </article>
+    </div>
+
+    <div class="empty-state" id="groups-search-empty" th:if="${#lists.isEmpty(results)}">
+      <svg class="empty-art" viewBox="0 0 200 140" fill="none" aria-hidden="true">
+        <circle class="pulse-ring" cx="100" cy="70" r="34" stroke="#f43f8e" stroke-width="1.5"/>
+        <circle cx="100" cy="70" r="7" fill="#f43f8e"/>
+        <circle cx="45" cy="35" r="4" fill="#4f7cff"/>
+        <circle cx="160" cy="30" r="4" fill="#22d3ee"/>
+        <circle cx="155" cy="110" r="4" fill="#ffb020"/>
+        <path d="M100 70 45 35M100 70l60-40M100 70l55 40" stroke="#f43f8e" stroke-width="1" opacity="0.4"/>
+      </svg>
+      <h3 class="empty-title" th:text="${query.isBlank()} ? 'Найдите группу' : 'Групп не нашли'">Пусто</h3>
+      <p class="empty-sub" th:text="${query.isBlank()} ? 'Введите название для поиска по названию или @тег для поиска по тегу. В выдаче — открытые группы и те, где вы уже состоите.' : 'Попробуйте сократить запрос. Обычный текст ищет по названию, «@» — по тегу.'">Подсказка</p>
+    </div>
+  </section>
+</main>
+
+<footer class="home-footer">LocalWave · мессенджер вашей локальной сети</footer>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/groups.js}"></script>
+</body>
+</html>

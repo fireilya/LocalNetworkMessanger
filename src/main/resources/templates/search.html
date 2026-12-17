@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск — LocalWave</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/features.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1230'/%3E%3Cpath d='M6 18c3-6 6-6 9 0s6 6 9 0' stroke='%2322d3ee' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="home-body">
+<div class="aurora aurora-one" aria-hidden="true"></div>
+<div class="aurora aurora-two" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header th:replace="~{fragments/topbar :: topbar('search', ${currentUserName}, ${currentUserTag}, ${isAdmin})}"></header>
+
+<main class="search-page">
+    <section class="search-hero reveal visible">
+        <h1 class="search-title">Найдите <span class="gradient-text">своего человека</span></h1>
+        <p class="search-sub">Обычный текст ищет по имени, запрос с «@» — по тегу. Результаты отсортированы по близости к запросу.</p>
+        <form class="search-form" id="search-form" th:action="@{/search}" method="get">
+            <div class="search-input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="search-input" name="q" th:value="${query}" placeholder="Имя или @тег" autocomplete="off" autofocus>
+                <button class="btn-primary btn-compact" type="submit"><span class="btn-label">Искать</span></button>
+            </div>
+        </form>
+        <div class="alert alert-danger search-alert" th:if="${error}">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+            <span th:text="${error}">Ошибка</span>
+        </div>
+    </section>
+
+    <section class="search-results-section">
+        <div class="panel-head">
+            <h2 class="panel-title">Результаты</h2>
+            <span class="count-pill" id="results-count" th:text="${#lists.size(results)}">0</span>
+        </div>
+
+        <div class="results-grid" id="results">
+            <article class="user-card" th:each="result : ${results}">
+                <div class="avatar avatar-lg" th:text="${#strings.toUpperCase(#strings.substring(result.name, 0, 1))}">И</div>
+                <h3 class="user-card-name" th:text="${result.name}">Имя</h3>
+                <span class="tag-chip" th:text="'@' + ${result.tag}">@tag</span>
+                <form th:action="@{/chats/direct}" method="post">
+                    <input type="hidden" name="tag" th:value="${result.tag}">
+                    <button class="btn-write" type="submit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z"/></svg>
+                        Написать
+                    </button>
+                </form>
+            </article>
+        </div>
+
+        <div class="empty-state" id="search-empty" th:if="${#lists.isEmpty(results)}">
+            <svg class="empty-art" viewBox="0 0 200 140" fill="none" aria-hidden="true">
+                <circle class="pulse-ring" cx="100" cy="70" r="34" stroke="#22d3ee" stroke-width="1.5"/>
+                <circle cx="100" cy="70" r="7" fill="#22d3ee"/>
+                <circle cx="45" cy="35" r="4" fill="#4f7cff"/>
+                <circle cx="160" cy="30" r="4" fill="#f43f8e"/>
+                <circle cx="155" cy="110" r="4" fill="#ffb020"/>
+                <path d="M100 70 45 35M100 70l60-40M100 70l55 40" stroke="#4f7cff" stroke-width="1" opacity="0.4"/>
+            </svg>
+            <h3 class="empty-title" th:text="${query.isBlank()} ? 'Найдите человека' : 'Никого не нашли'">Пусто</h3>
+            <p class="empty-sub" th:text="${query.isBlank()} ? 'Введите имя для поиска по имени или @тег для поиска по тегу.' : 'Обычный текст ищет по имени, «@» — по тегу. Попробуйте сократить запрос.'">Подсказка</p>
+        </div>
+    </section>
+</main>
+
+<footer class="home-footer">LocalWave · мессенджер вашей локальной сети</footer>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/search.js}"></script>
+</body>
+</html>

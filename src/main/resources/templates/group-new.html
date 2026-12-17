@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новая группа — LocalWave</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/features.css}">
+    <link rel="stylesheet" th:href="@{/css/groups.css}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1230'/%3E%3Cpath d='M6 18c3-6 6-6 9 0s6 6 9 0' stroke='%23f43f8e' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="home-body">
+<div class="aurora aurora-one" aria-hidden="true"></div>
+<div class="aurora aurora-two" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header th:replace="~{fragments/topbar :: topbar('groups', ${currentUserName}, ${currentUserTag}, ${isAdmin})}"></header>
+
+<main class="group-new-page">
+    <section class="group-new-card reveal visible">
+        <h1 class="group-new-title">Создать <span class="gradient-text">группу</span></h1>
+        <p class="group-new-sub">Вы станете создателем: сможете назначать админов, менять тип чата и приветственное сообщение.</p>
+
+        <div class="alert alert-danger" th:if="${error}">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+            <span th:text="${error}">Ошибка</span>
+        </div>
+
+        <form th:action="@{/groups/new}" method="post" enctype="multipart/form-data" class="auth-form" id="group-new-form">
+            <div class="field">
+                <label class="field-label" for="tag">Тег группы</label>
+                <div class="input-wrap">
+                    <span class="tag-prefix">@</span>
+                    <input type="text" id="tag" name="tag" required minlength="3" maxlength="50"
+                           pattern="[A-Za-z0-9._\-]{3,50}" placeholder="team-chat" th:value="${tag}">
+                </div>
+                <p class="field-hint">3–50 символов: латиница, цифры, «.», «_», «-». Уникален среди всех чатов</p>
+            </div>
+            <div class="field">
+                <label class="field-label" for="title">Название</label>
+                <div class="input-wrap">
+                    <input type="text" id="title" name="title" required maxlength="120" placeholder="Команда разработки" th:value="${title}">
+                </div>
+            </div>
+            <div class="field">
+                <label class="field-label" for="description">Описание <span class="field-optional">необязательно</span></label>
+                <textarea id="description" name="description" rows="3" maxlength="1000" class="group-textarea"
+                          placeholder="О чём эта группа" th:text="${description}"></textarea>
+            </div>
+            <div class="field">
+                <label class="field-label" for="visibility">Тип чата</label>
+                <select id="visibility" name="visibility" class="group-select">
+                    <option value="OPEN" th:selected="${visibility == null or visibility == 'OPEN'}">Открытый — виден в поиске, вступить может любой</option>
+                    <option value="INVITE_ONLY" th:selected="${visibility == 'INVITE_ONLY'}">По пригласительной ссылке — вступление только по ссылке</option>
+                </select>
+            </div>
+            <div class="field">
+                <label class="field-label" for="welcomeMessage">Приветственное сообщение <span class="field-optional">необязательно</span></label>
+                <textarea id="welcomeMessage" name="welcomeMessage" rows="3" maxlength="2000" class="group-textarea"
+                          placeholder="Что увидит новичок при вступлении" th:text="${welcomeMessage}"></textarea>
+            </div>
+            <div class="field">
+                <label class="field-label" for="avatar">Аватарка <span class="field-optional">необязательно</span></label>
+                <input type="file" id="avatar" name="avatar" accept="image/*" class="group-file">
+                <p class="field-hint">Картинка до 5 МБ</p>
+                <p class="field-error" id="group-avatar-error" hidden></p>
+            </div>
+            <button type="submit" class="btn-primary">
+                <span class="btn-label">Создать группу</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+        </form>
+    </section>
+</main>
+
+<footer class="home-footer">LocalWave · мессенджер вашей локальной сети</footer>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/groups.js}"></script>
+</body>
+</html>

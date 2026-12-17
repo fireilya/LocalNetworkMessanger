@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — LocalWave</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/features.css}">
+    <link rel="stylesheet" th:href="@{/css/messages.css}">
+    <link rel="stylesheet" th:href="@{/css/messenger.css}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1230'/%3E%3Cpath d='M6 18c3-6 6-6 9 0s6 6 9 0' stroke='%2322d3ee' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="home-body">
+<div class="aurora aurora-one" aria-hidden="true"></div>
+<div class="aurora aurora-two" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header th:replace="~{fragments/topbar :: topbar('profile', ${currentUserName}, ${currentUserTag}, ${isAdmin})}"></header>
+
+<main class="profile-page">
+    <div class="alert alert-success profile-alert" th:if="${success}">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>
+        <span th:text="${success}">Готово</span>
+    </div>
+    <div class="alert alert-danger profile-alert" th:if="${error}">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+        <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <section class="profile-card reveal visible">
+        <h1 class="profile-title">Ваш <span class="gradient-text">профиль</span></h1>
+        <p class="profile-sub">Так вас видят собеседники в чатах и поиске.</p>
+
+        <form th:action="@{/profile}" method="post" enctype="multipart/form-data" class="auth-form" id="profile-form">
+            <div class="profile-avatar-row">
+                <label class="profile-avatar" for="avatar-input" title="Сменить аватарку">
+                    <img th:if="${avatarUrl != null}" id="avatar-preview-img" th:src="${avatarUrl}" alt="">
+                    <span th:unless="${avatarUrl != null}" class="profile-avatar-initial" id="avatar-preview-initial"
+                          th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}">И</span>
+                    <span class="profile-avatar-overlay">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        Изменить
+                    </span>
+                </label>
+                <input type="file" id="avatar-input" name="avatar" accept="image/*" hidden>
+                <div class="profile-avatar-hint">
+                    <p class="field-hint">Картинка до 5 МБ.</p>
+                    <p class="field-hint">Нажмите на аватарку, чтобы выбрать файл.</p>
+                    <p class="field-error" id="avatar-error" hidden></p>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field-label" for="name">Имя</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                    <input type="text" id="name" name="name" required maxlength="100" th:value="${user.name}">
+                </div>
+            </div>
+
+            <div class="profile-static-row">
+                <span class="profile-static-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    Тег
+                </span>
+                <span class="tag-chip" th:text="'@' + ${user.tag}">@tag</span>
+            </div>
+            <div class="profile-static-row">
+                <span class="profile-static-label">Email</span>
+                <span class="profile-static-value" th:text="${user.loginEmail}">mail</span>
+            </div>
+            <div class="profile-static-row">
+                <span class="profile-static-label">В сети с</span>
+                <span class="profile-static-value" th:text="${registrationDate}">дата</span>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                <span class="btn-label">Сохранить профиль</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+            </button>
+        </form>
+    </section>
+
+    <section class="profile-card reveal visible">
+        <h2 class="profile-title-sm">Смена пароля</h2>
+        <p class="profile-sub">Понадобится текущий пароль.</p>
+
+        <form th:action="@{/profile/password}" method="post" class="auth-form" id="password-form">
+            <div class="field">
+                <label class="field-label" for="currentPassword">Текущий пароль</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <input type="password" id="currentPassword" name="currentPassword" required autocomplete="current-password">
+                    <button type="button" class="toggle-password" data-target="currentPassword" aria-label="Показать пароль">
+                        <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="m1 1 22 22"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="field">
+                <label class="field-label" for="newPassword">Новый пароль</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <input type="password" id="newPassword" name="newPassword" required minlength="6" autocomplete="new-password" placeholder="Минимум 6 символов">
+                    <button type="button" class="toggle-password" data-target="newPassword" aria-label="Показать пароль">
+                        <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="m1 1 22 22"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="field">
+                <label class="field-label" for="confirmPassword">Повторите новый пароль</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="m9.5 16 2 2 3.5-3.5"/></svg>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6" autocomplete="new-password">
+                    <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Показать пароль">
+                        <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="m1 1 22 22"/></svg>
+                    </button>
+                </div>
+                <p class="field-error" id="password-match-error" hidden>Пароли не совпадают</p>
+            </div>
+            <button type="submit" class="btn-primary">
+                <span class="btn-label">Изменить пароль</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+        </form>
+    </section>
+
+    <section class="profile-card reveal visible">
+        <h2 class="profile-title-sm">Чёрный список</h2>
+        <p class="profile-sub">Заблокированные пользователи не могут писать вам в личных чатах.</p>
+
+        <div class="blacklist" th:if="${!#lists.isEmpty(blacklist)}">
+            <div class="blacklist-row" th:each="entry : ${blacklist}">
+                <div class="avatar avatar-sm" th:text="${#strings.toUpperCase(#strings.substring(entry.name, 0, 1))}">И</div>
+                <div class="blacklist-info">
+                    <span class="blacklist-name" th:text="${entry.name}">Имя</span>
+                    <span class="blacklist-tag" th:text="'@' + ${entry.tag}">@tag</span>
+                </div>
+                <form th:action="@{/profile/unblock}" method="post">
+                    <input type="hidden" name="tag" th:value="${entry.tag}">
+                    <button class="btn-write" type="submit">Разблокировать</button>
+                </form>
+            </div>
+        </div>
+        <p class="field-hint" th:if="${#lists.isEmpty(blacklist)}">Пока здесь пусто — и это хорошо.</p>
+    </section>
+</main>
+
+<footer class="home-footer">LocalWave · мессенджер вашей локальной сети</footer>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/profile.js}"></script>
+</body>
+</html>
